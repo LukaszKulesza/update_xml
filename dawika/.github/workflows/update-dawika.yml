@@ -1,0 +1,32 @@
+name: Update DAWIKA XML
+
+on:
+  schedule:
+    - cron: '0 12 * * *'  # O 12:00 codziennie (UTC) – zmień na swoją godzinę, np. '0 8 * * *' na 8:00
+  workflow_dispatch:  # Możesz uruchomić ręcznie w panelu Actions
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}  # Do pusha
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'  # Twoja wersja PHP
+
+      - name: Run update script
+        run: php dawika/dawika_update.php  # Ścieżka do Twojego skryptu w repo
+
+      - name: Commit and push changes
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add Produkty_xml_dawika_UPDATED_part1.xml Produkty_xml_dawika_UPDATED_part2.xml
+          git commit -m "Auto update DAWIKA XML - $(date)" || echo "No changes to commit"
+          git push
